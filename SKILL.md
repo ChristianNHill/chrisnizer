@@ -170,12 +170,14 @@ linter reported, and skip the others.
   do not cut "that", "the" or "a" to shorten a sentence. "The walking policy
   that ships upstream" is right, and "the walking policy upstream ships" is not.
 - **negative_parallelism** ("not just X but Y"): rewrite as one plain clause.
-  It also flags four newer contrast frames, listed here.
+  It also flags the newer contrast frames listed here.
   A plain "rather than" comparison is fine.
   - "rather than simply"
   - "is more than a tool, it"
   - "is not simply"
   - "This doesn't mean X. It means Y."
+  - "X isn't optional. It's essential."
+  - "No X. No Y. Just Z."
 - **stock_frame**: a frame that announces a point without making it.
   Say what matters and why, or what happens next.
   If the sentence only restates the paragraph, cut it. If the frame carries a
@@ -184,6 +186,9 @@ linter reported, and skip the others.
   - "this matters", "why the queue size matters", "matters most"
   - "looking ahead", "what comes next", "adds another layer"
   - "Bottom line:" and "In short,"
+  - "When it comes to billing,", "in today's fast-paced world", "gone are the days"
+  - "The result?", "Here's why:", "let that sink in"
+  - "In conclusion," and "the possibilities are endless"
 - **weak_vocab** (weak): words models overuse that are also ordinary English,
   such as "pivotal", "showcase", "intricate", "dependable" and "meaningful". Two
   or more in one paragraph read as model text. Use the plain word for each.

@@ -307,3 +307,57 @@ def test_compare_style_marks_drift_toward_model_prose():
     assert not any(note for *_, note in compare_style("The list has two items.", bullets)
                    if "dash" in note)
 
+
+
+def test_word_forms_are_flagged():
+    for text in ("The cache is a game-changer.", "The cache is a game changer.",
+                 "The cache is a game-changing idea.", "The team is leveraging the cache.",
+                 "The team leverages the cache.", "The job elevates quality.",
+                 "The cache will revolutionize billing."):
+        assert "boosterism" in cats(text), text
+    for text in ("The report delves into billing.", "The report is delving into billing.",
+                 "The lead fosters trust.", "The lead is fostering trust.",
+                 "The outage underscores the risk.", "The outage underscored the risk.",
+                 "The report surfaced a bug."):
+        assert "ai_vocab" in cats(text), text
+    assert "weak_vocab" in cats("The page showcases an intricate design.")
+    assert "hedge" in cats("It's important to note that the cache expires.")
+    # the noun is ordinary technical English
+    assert "ai_vocab" not in cats("Use underscores in file names.")
+    assert "ai_vocab" not in cats("The check covers vitals and fosterage.")
+
+
+def test_word_finding_names_the_matched_form():
+    hit = next(f for f in lint("The report delves into billing.") if f.category == "ai_vocab")
+    assert hit.text.startswith("'delves' in:")
+
+
+def test_curly_apostrophe_matches_like_a_straight_one():
+    assert "ai_vocab" in cats("It’s worth noting that the cache expires.")
+    assert "signposting" in cats("Let’s explore the cache.")
+
+
+def test_empty_openers_setups_and_endings():
+    for text in ("When it comes to billing, teams differ.",
+                 "In today's fast-paced world, teams need tools.",
+                 "Gone are the days of paper invoices.",
+                 "The team added a cache. The result? Fewer errors.",
+                 "The cache is cold. Here's why: the key expired.",
+                 "The cache failed twice. Let that sink in.",
+                 "In conclusion, the cache expired.",
+                 "The possibilities are endless."):
+        assert "stock_frame" in cats(text), text
+    for text in ("When it comes to a stop, the robot waits.",
+                 "The robot beeps when it comes to the dock.",
+                 "The build uses today's date.",
+                 "What was the result? The log has it.",
+                 "The log shows here's why the job failed.",
+                 "The judge erred in conclusion 4."):
+        assert "stock_frame" not in cats(text), text
+
+
+def test_optional_essential_and_no_no_just():
+    assert "negative_parallelism" in cats("Testing isn't optional. It's essential.")
+    assert "negative_parallelism" in cats("No setup. No fees. Just invoices.")
+    assert "negative_parallelism" not in cats("The flag is not optional. It is read at startup.")
+    assert "negative_parallelism" not in cats("No tests ran. No files changed.")

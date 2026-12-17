@@ -46,6 +46,10 @@ Words that models overuse but that are also ordinary English ("pivotal",
 "showcase", "dependable") are weak findings. The linter reports them only when two
 or more land in one paragraph, and `--all` shows every one.
 
+It flags stock frames, which announce a point without making it ("this matters",
+"when it comes to", "The result?", "in conclusion"). Cut the
+frame, or write the point in its place.
+
 It skips text in double quotes, so a doc can quote a tell as an example.
 `EXAMPLES.md` has real before-and-after rewrites.
 

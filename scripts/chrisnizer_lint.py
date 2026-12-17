@@ -43,10 +43,13 @@ FILLER = [
 ]
 
 # Boosterism and inflated phrasing: state effort and value flatly, do not inflate.
+# Matched as plain text anywhere in a line, so a stem covers its longer forms
+# ("elevate" finds "elevates"). A regex here never matches.
 BOOSTERISM = [
-    "big lift", "game-?changer", "game changing", "best-in-class", "cutting-edge",
+    "big lift", "game-changer", "game changer", "game-changing", "game changing",
+    "best-in-class", "cutting-edge",
     "state-of-the-art", "world-class", "seamless", "robust", "powerful",
-    "delighted to", "thrilled to", "excited to announce", "leverage", "unlock",
+    "leveraging", "elevating", "delighted to", "thrilled to", "excited to announce", "leverage", "unlock",
     "supercharge", "elevate", "vibrant", "revolutioniz", "groundbreaking",
     "must-have", "next-level", "turbocharge",
 ]
@@ -59,9 +62,13 @@ BOOSTERISM = [
 # Checked 2026-11 against Wikipedia's "Signs of AI writing" and OpenAI's GPT-6
 # prompting guide. "crucial", "vital", "underscore" and "boasts" are dated as
 # tells but stay here as house style: they inflate.
+# Each entry is a regex matched as a whole word, so verb forms are spelled out.
+# "underscores" counts only as a verb: the plural noun is ordinary in technical text.
 AI_VOCAB = [
-    "delve", "foster", "surfaces", "multifaceted", "nuanced",
-    "underscore", "crucial", "vital", "boasts",
+    "delv(?:e|es|ed|ing)", "foster(?:s|ed|ing)?", "surfac(?:es|ed|ing)",
+    "multifaceted", "nuanced", "underscore", "underscor(?:ed|ing)",
+    "underscores(?= (?:the|a|an|how|why|that|this|its|their|our)\\b)",
+    "crucial", "vital", "boast(?:s|ed|ing)",
     "it is worth noting", "it's worth noting", "that being said",
 ]
 
@@ -71,7 +78,7 @@ AI_VOCAB = [
 # AI writing" lists these under earlier model eras, and Graphite's "AI Tells"
 # reports (Sept and Oct 2026) measured the well-known tells falling.
 DATED_VOCAB = [
-    "testament", "tapestry", "showcase", "garner", "intricate",
+    "testament", "tapestry", "showcas(?:e|es|ed|ing)", "garner(?:s|ed|ing)?", "intricate",
     "realm", "interplay", "pivotal", "nestled",
 ]
 # Evaluative adjectives reported for models released in 2026, added 2026-11.
@@ -94,6 +101,18 @@ _STOCK_FRAMES = [
     re.compile(r"\bbottom line:", re.I),
     re.compile(r"(?:^|[.!?]\s+)in short[:,]", re.I),
     re.compile(r"\bthe simplest mental model\b", re.I),
+    # Openers, setups and endings added 2026-12 from Boki's "148 AI words, phrases,
+    # and writing patterns to avoid" (2026-12-09, read in summary). Its marketing
+    # vocabulary is left out: "best practices" and "out of the box" are ordinary
+    # words in technical docs.
+    re.compile(r"(?:^\W*|[.!?]\s+)when it comes to\b(?! a (?:stop|halt|rest|close|end)\b)", re.I),
+    re.compile(r"\bin today's (?:[\w-]+,? ){1,3}(?:world|landscape|environment|era|age)\b", re.I),
+    re.compile(r"\bgone are the days\b", re.I),
+    re.compile(r"(?:^\W*|[.!?]\s+)the (?:result|best part)\?", re.I),
+    re.compile(r"(?:^\W*|[.!?]\s+)here(?:'s| is) why[:.]", re.I),
+    re.compile(r"\blet that sink in\b", re.I),
+    re.compile(r"(?:^\W*|[.!?]\s+)in conclusion[:,]", re.I),
+    re.compile(r"\bpossibilities are endless\b", re.I),
 ]
 
 # Contrast frames reported for models released in 2026, added 2026-11. A plain
@@ -106,11 +125,15 @@ _CONTRAST_FRAMES = [
     re.compile(r"\bnot only about\b", re.I),
     re.compile(r"\b(?:doesn't|does not) mean\b[^.]{1,80}\.\s+It means\b", re.I),
     re.compile(r"\b(?:isn't|is not) about\b[^.]{1,80}\.\s+It(?:'s| is) about\b", re.I),
+    # Added 2026-12 from the same Boki list as the stock frames.
+    re.compile(r"\b(?:isn't|is not|aren't|are not) optional[.,;]\s+(?:it's|it is|they're|they are) "
+               r"(?:an? )?(?:absolutely )?(?:essential|necessary|necessity|critical|crucial|vital)\b", re.I),
+    re.compile(r"(?:^\W*|[.!?]\s+)no [^.,!?]{1,40}[.,] no [^.,!?]{1,40}[.,] just\b", re.I),
 ]
 
 HEDGES = [
     "could potentially", "might possibly", "it could be argued",
-    "it is important to note", "in order to", "somewhat",
+    "it is important to note", "it's important to note", "in order to", "somewhat",
     "a bit of a", "sort of", "kind of a",
 ]
 # "rather" is a hedge only on its own ("rather good"), not in "rather than".
@@ -376,14 +399,15 @@ def _mask_line(line: str) -> str:
     line = _URL.sub(lambda m: " " * len(m.group()), line)
     line = _INLINE_CODE.sub(lambda m: " " * len(m.group()), line)
     line = _QUOTED.sub(lambda m: " " * len(m.group()), line)
-    return line
+    return line.replace("\u2019", "'")  # so "it\u2019s" matches the rules written with "it's"
 
 
 def _word_hits(masked: str, words: list[str]) -> list[str]:
     hits = []
     for w in words:
-        if re.search(rf"\b(?:{w})\b", masked, re.IGNORECASE):
-            hits.append(w.replace("-?", "").replace("\\", ""))
+        found = re.search(rf"\b(?:{w})\b", masked, re.IGNORECASE)
+        if found:
+            hits.append(found.group().lower())
     return hits
 
 

@@ -1,0 +1,29 @@
+{
+  "notes_dir": "notes",
+  "reports_dir": "notes/reports",
+  "decision_log": "notes/decision-log.md",
+  "base_branch": "main",
+  "earlier_records": [],
+  "guard": {
+    "branch_ask": true,
+    "protected_branches": [],
+    "ask_patterns": [
+      {
+        "pattern": "\\bgit\\s+push\\b",
+        "reason": "pushing needs the user's go"
+      },
+      {
+        "pattern": "\\bgh\\s+(pr|issue|release|gist)\\s+(create|comment|merge|close|edit)\\b",
+        "reason": "every post needs the user's go"
+      }
+    ],
+    "mcp_deny": [],
+    "mcp_ask": [],
+    "mcp_allow": [],
+    "mcp_lead_allow": []
+  },
+  "mirror": [],
+  "preflight": [],
+  "commit_trailer": "",
+  "post_footer": ""
+}

@@ -42,18 +42,9 @@ and code name that a rewrite lost or added. `--drift OLD NEW` shows whether the
 rewrite moved the prose the way model rewrites move it: longer words, small words
 cut, contractions written out, more commas, and sentences closer to one length.
 
-`--tells` keeps only the rules for AI tells and drops the style rules. It prints
-the tells, the words, and the tells per 1,000 words for each file. The score is
-for comparing drafts. A low score doesn't show that a person wrote the text.
-`SKILL.md` gives the numbers for scale.
-
 Words that models overuse but that are also ordinary English ("pivotal",
 "showcase", "dependable") are weak findings. The linter reports them only when two
 or more land in one paragraph, and `--all` shows every one.
-
-It flags stock frames, which announce a point without making it ("this matters",
-"when it comes to", "The result?", "in conclusion"). Cut the
-frame, or write the point in its place.
 
 It skips text in double quotes, so a doc can quote a tell as an example.
 `EXAMPLES.md` has real before-and-after rewrites.

@@ -361,3 +361,119 @@ def test_optional_essential_and_no_no_just():
     assert "negative_parallelism" in cats("No setup. No fees. Just invoices.")
     assert "negative_parallelism" not in cats("The flag is not optional. It is read at startup.")
     assert "negative_parallelism" not in cats("No tests ran. No files changed.")
+
+
+# --tells: a score for how much a draft reads like AI text, apart from the style rules.
+import json  # noqa: E402
+import io  # noqa: E402
+
+import chrisnizer_lint  # noqa: E402
+
+TELL_CATS = {"ai_vocab", "weak_vocab", "boosterism", "stock_frame", "negative_parallelism",
+             "signposting", "authority_trope", "conversational_opener", "collaborative_artifact",
+             "sycophancy", "cutoff_disclaimer", "dramatic_closer", "pseudo_cleft"}
+
+
+def run_main(args, capsys):
+    code = chrisnizer_lint.main(args)
+    return code, capsys.readouterr().out
+
+
+def test_tells_keeps_only_tell_categories_and_lone_weak(tmp_path, capsys):
+    f = tmp_path / "d.md"
+    f.write_text("We genuinely built a tapestry \u2014 the report delves into billing.\n\n"
+                 "My plan is fine. It helps not only billing. Nobody has checked it.\n")
+    code, out = run_main(["--tells", "--json", str(f)], capsys)
+    got = json.loads(out)[str(f)]
+    found = {x["category"] for x in got["findings"]}
+    assert found == {"ai_vocab", "weak_vocab", "negative_parallelism", "dramatic_closer"}
+    assert found <= TELL_CATS
+    assert got["tells"] == len(got["findings"]) == 4
+    assert code == 1
+    # mode flags change nothing under --tells
+    terms = tmp_path / "terms.txt"
+    terms.write_text("invoice: billing\n")  # 'billing' is on line 1, so term_drift fires without the filter
+    for extra in (["--ui"], ["--neutral"], ["--academic"], ["--all"], ["--terms", str(terms)],
+                  ["--ui", "--neutral", "--all"]):
+        _, out2 = run_main(["--tells", "--json", *extra, str(f)], capsys)
+        assert json.loads(out2) == json.loads(out), extra
+
+
+def test_tells_word_count_follows_the_lines_lint_scans(tmp_path, capsys):
+    text = ("# Tells sample\n"                                   # 3: '#', 'Tells', 'sample'
+            "\n"
+            'The team delves into "the tapestry of it" today.\n'  # 5: quoted text masked
+            "Run `delves now` please.\n"                          # 2: inline code masked
+            "```\n"
+            "one two three four delves\n"                         # fenced: skipped
+            "```\n"
+            "| col | delves |\n"                                  # table row: skipped
+            "- list item here\n")                                 # 4: '-', 'list', 'item', 'here'
+    f = tmp_path / "d.md"
+    f.write_text(text)
+    _, out = run_main(["--tells", "--json", str(f)], capsys)
+    got = json.loads(out)[str(f)]
+    assert got["words"] == 14
+    assert got["tells"] == 1
+    assert got["per_1000_words"] == 1000 / 14
+    assert got["reliable"] is False
+
+
+def test_tells_text_score_line_and_reliability(tmp_path, capsys):
+    short = tmp_path / "short.md"
+    short.write_text("The report delves into billing.\n")
+    long = tmp_path / "long.md"
+    long.write_text("The cat sat on the mat. " * 50 + "\n")  # 300 words, no tells
+    empty = tmp_path / "empty.md"
+    empty.write_text("")
+    code, out = run_main(["--tells", str(short), str(long), str(empty)], capsys)
+    assert code == 1
+    lines = out.splitlines()
+    score = [ln for ln in lines if "per 1,000 words" in ln]
+    assert len(score) == 3
+    assert "tells 1, words 5," in score[0] and "200.0 per 1,000 words" in score[0]
+    assert "unreliable" in score[0]
+    assert "tells 0, words 300," in score[1] and "unreliable" not in score[1]
+    assert "tells 0, words 0," in score[2] and "0.0 per 1,000 words" in score[2]
+    assert not any(w in out for w in (" AI ", " human"))
+    code, _ = run_main(["--tells", str(long)], capsys)
+    assert code == 0
+    for n, reliable in ((199, False), (200, True)):
+        f = tmp_path / f"w{n}.md"
+        f.write_text("word " * n + "\n")
+        _, out = run_main(["--tells", "--json", str(f)], capsys)
+        assert json.loads(out)[str(f)]["reliable"] is reliable, n
+
+
+def test_tells_json_empty_file_and_unchanged_json_without_tells(tmp_path, capsys):
+    empty = tmp_path / "empty.md"
+    empty.write_text("")
+    code, out = run_main(["--tells", "--json", str(empty)], capsys)
+    assert json.loads(out) == {str(empty): {"findings": [], "tells": 0, "words": 0,
+                                            "per_1000_words": 0.0, "reliable": False}}
+    assert code == 0
+    _, out = run_main(["--json", str(empty)], capsys)
+    assert json.loads(out) == {str(empty): []}
+
+
+def test_tells_reads_stdin(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "stdin", io.StringIO("Great question! The plan is ready.\n"))
+    code, out = run_main(["--tells", "--json", "-"], capsys)
+    got = json.loads(out)["-"]
+    assert [x["category"] for x in got["findings"]] == ["sycophancy"]
+    assert got["words"] == 6 and code == 1
+
+
+def test_tells_fix_applies_mechanical_fixes_first(tmp_path, capsys):
+    f = tmp_path / "d.md"
+    f.write_text("It\u2019s worth noting the cache.\n")
+    run_main(["--tells", "--fix", str(f)], capsys)
+    assert f.read_text() == "It's worth noting the cache.\n"
+
+
+def test_amidst_is_an_ai_tell_and_amid_stays_stilted():
+    hits = [x for x in lint("The team shipped amidst the outage.") if x.category in ("ai_vocab", "stilted")]
+    assert [x.category for x in hits] == ["ai_vocab"]
+    assert hits[0].text.startswith("'amidst' in:")
+    assert cats("The team shipped amid the outage.") >= {"stilted"}
+    assert "ai_vocab" not in cats("The team shipped amid the outage.")

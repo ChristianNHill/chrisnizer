@@ -42,6 +42,11 @@ and code name that a rewrite lost or added. `--drift OLD NEW` shows whether the
 rewrite moved the prose the way model rewrites move it: longer words, small words
 cut, contractions written out, more commas, and sentences closer to one length.
 
+`--tells` keeps only the rules for AI tells and drops the style rules. It prints
+the tells, the words, and the tells per 1,000 words for each file. The score is
+for comparing drafts. A low score doesn't show that a person wrote the text.
+`SKILL.md` gives the numbers for scale.
+
 Words that models overuse but that are also ordinary English ("pivotal",
 "showcase", "dependable") are weak findings. The linter reports them only when two
 or more land in one paragraph, and `--all` shows every one.
@@ -77,6 +82,7 @@ python3 scripts/chrisnizer_lint.py --neutral doc.md   # team doc: no I/my/we/our
 python3 scripts/chrisnizer_lint.py --terms terms.txt doc.md   # one name for one thing
 python3 scripts/chrisnizer_lint.py --facts old.md new.md      # what a rewrite lost
 python3 scripts/chrisnizer_lint.py --drift old.md new.md      # how a rewrite moved the style
+python3 scripts/chrisnizer_lint.py --tells draft.md  # AI tells only, with a score
 cat draft.md | python3 scripts/chrisnizer_lint.py -  # from stdin
 ```
 

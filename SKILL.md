@@ -118,6 +118,7 @@ python3 scripts/chrisnizer_lint.py --terms TERMS.txt DOC.md  # flag other names 
 python3 scripts/chrisnizer_lint.py --facts OLD.md NEW.md     # what a rewrite lost or added
 python3 scripts/chrisnizer_lint.py --drift OLD.md NEW.md     # how a rewrite moved the style
 python3 scripts/chrisnizer_lint.py --all DRAFT.md            # also show lone weak findings
+python3 scripts/chrisnizer_lint.py --tells DRAFT.md          # AI tells only, with a score
 ```
 
 `--terms` takes a file with one line per thing: the name to use, a colon, then the
@@ -135,6 +136,21 @@ sentence, dashes, and the spread of sentence lengths. It marks a measure that
 moved by 10% or more in the direction model rewrites move it. A mark is a prompt
 to look, because a real improvement can also move a measure. Skip it for a draft
 under 300 words, where one sentence can move a measure by 10%.
+
+`--tells` keeps the 13 rules for AI tells, such as AI vocabulary, stock frames and
+sycophancy, and drops the style rules. It also reports lone weak words. For each
+file it prints the tells, the words, and the tells per 1,000 words. Use the score
+to compare drafts, or one draft before and after an edit. A low score doesn't show
+that a person wrote the text. `--ui`, `--neutral`, `--academic`, `--terms` and
+`--all` change nothing under `--tells`.
+
+For scale, the averages per 1,000 words on the HAP-E mini sample are 0.7 for human
+text, 2.2 for Llama 3 8B and 6.9 for GPT-4o. Those models are from 2024. A listed
+word or phrase counts once per line, even when the line uses it twice. Each sample
+text is a single line. Wrapped at 80 columns, the same GPT-4o text averages 7.6.
+
+Under 200 words the score line says the score is unreliable. The 200-word cutoff
+is a rule of thumb, not a measured limit.
 
 Some findings are weak: one alone says little. The linter reports a weak finding
 only when its paragraph holds two or more, and `--all` shows every one.

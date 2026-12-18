@@ -18,7 +18,13 @@ Usage:
     chrisnizer_lint.py --facts OLD NEW        # list numbers, ids, links and code lost in a rewrite
     chrisnizer_lint.py --drift OLD NEW        # show how a rewrite moved the style of the prose
     chrisnizer_lint.py --all FILE             # also report weak findings that stand alone
+    chrisnizer_lint.py --tells FILE           # AI tells only, with a score per 1,000 words
     cat draft.md | chrisnizer_lint.py -       # read stdin
+
+--tells keeps only the AI-tell rules (TELL_CATEGORIES), reports lone weak words,
+and adds one score line per file: tells, words and tells per 1,000 words. The
+score is for comparing drafts, not for deciding who wrote one. Under 200 words
+it is marked unreliable.
 
 Stdlib only. Skips fenced code blocks, inline code, URLs, and text in double
 quotes, so a doc that quotes a tell as an example is not flagged for it.
@@ -64,11 +70,13 @@ BOOSTERISM = [
 # tells but stay here as house style: they inflate.
 # Each entry is a regex matched as a whole word, so verb forms are spelled out.
 # "underscores" counts only as a verb: the plural noun is ordinary in technical text.
+# "amidst" moved here from STILTED 2026-12 because of its counts on HAP-E mini, so leave
+# it out when using that corpus to judge --tells.
 AI_VOCAB = [
     "delv(?:e|es|ed|ing)", "foster(?:s|ed|ing)?", "surfac(?:es|ed|ing)",
     "multifaceted", "nuanced", "underscore", "underscor(?:ed|ing)",
     "underscores(?= (?:the|a|an|how|why|that|this|its|their|our)\\b)",
-    "crucial", "vital", "boast(?:s|ed|ing)",
+    "crucial", "vital", "boast(?:s|ed|ing)", "amidst",
     "it is worth noting", "it's worth noting", "that being said",
 ]
 
@@ -204,7 +212,7 @@ _EMOJI = re.compile("[\U0001F300-\U0001FAFF\U0001F1E6-\U0001F1FF\U00002700-\U000
 # oddly to a newcomer ("and so does a tap on it", "off means off", "the garden's
 # business", "sits or stands about"). Plain modern English says the same thing flatly.
 STILTED = [
-    "upon", "amid", "amidst", "whilst", "thereof", "wherein", "whereby", "lest",
+    "upon", "amid", "whilst", "thereof", "wherein", "whereby", "lest",
     "thus", "hence", "henceforth", "in place of", "in the style of", "a wash of",
 ]
 _STILTED_SHAPES = [
@@ -369,6 +377,17 @@ MECHANICAL = [
 ]
 
 LONG_SENTENCE_WORDS = 30
+
+# --tells: the rules aimed at model text. As a group they separate GPT-4o from human
+# text on HAP-E mini. Adding the style rules (filler, hedges, sentence length) removes
+# that, because people break those more often. Em dashes are untested: the corpus has
+# none. cutoff_disclaimer is untested too: it never fired there.
+TELL_CATEGORIES = {
+    "ai_vocab", "weak_vocab", "boosterism", "stock_frame", "negative_parallelism",
+    "signposting", "authority_trope", "conversational_opener", "collaborative_artifact",
+    "sycophancy", "cutoff_disclaimer", "dramatic_closer", "pseudo_cleft",
+}
+TELLS_RELIABLE_WORDS = 200
 
 # staccato: a run of short, similarly-shaped sentences reads as a list dressed
 # as prose ("It defers... It exposes neither..."). Two is punch, three is a
@@ -937,6 +956,19 @@ def lint(text: str, academic: bool = False, ui: bool = False, neutral: bool = Fa
     return findings if all_weak else _drop_lone_weak(findings, text)
 
 
+def count_words(text: str) -> int:
+    """Words on the lines lint() scans: fenced code, fence lines and table rows are left out."""
+    n, in_fence = 0, False
+    for raw in text.splitlines():
+        if raw.lstrip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        m = _mask_line(raw)
+        if not in_fence and not m.lstrip().startswith("|"):
+            n += len(m.split())
+    return n
+
+
 def _strip_code(text: str) -> str:
     out, in_fence = [], False
     for line in text.splitlines():
@@ -1001,6 +1033,8 @@ def main(argv: list[str] | None = None) -> int:
                          "length, small words, punctuation and sentence rhythm")
     ap.add_argument("--all", action="store_true",
                     help="also report weak findings that stand alone in their paragraph")
+    ap.add_argument("--tells", action="store_true",
+                    help="report only the AI-tell rules, and score tells per 1,000 words")
     args = ap.parse_args(argv)
 
     if args.drift:
@@ -1043,13 +1077,27 @@ def main(argv: list[str] | None = None) -> int:
             if n:
                 open(path, "w", encoding="utf-8").write(fixed)
             text = fixed
-        findings = lint(text, academic=args.academic, ui=args.ui, neutral=args.neutral,
-                        terms=terms, all_weak=args.all)
+        if args.tells:
+            findings = [f for f in lint(text, all_weak=True) if f.category in TELL_CATEGORIES]
+        else:
+            findings = lint(text, academic=args.academic, ui=args.ui, neutral=args.neutral,
+                            terms=terms, all_weak=args.all)
         total += len(findings)
+        if args.tells:
+            words = count_words(text)
+            per_1000 = 1000 * len(findings) / words if words else 0.0
+            reliable = words >= TELLS_RELIABLE_WORDS
         if args.json:
-            all_json[path] = [asdict(f) for f in findings]
+            rows = [asdict(f) for f in findings]
+            all_json[path] = rows if not args.tells else {
+                "findings": rows, "tells": len(findings), "words": words,
+                "per_1000_words": per_1000, "reliable": reliable}
         else:
             _report(path, findings)
+            if args.tells:
+                print(f"  score: tells {len(findings)}, words {words}, {per_1000:.1f} per 1,000 words"
+                      + ("" if reliable else
+                         f"; under {TELLS_RELIABLE_WORDS} words, so this score is unreliable"))
             if args.fix:
                 print(f"  (mechanical fixes applied)")
 

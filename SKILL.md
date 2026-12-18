@@ -144,11 +144,7 @@ to compare drafts, or one draft before and after an edit. A low score doesn't sh
 that a person wrote the text. `--ui`, `--neutral`, `--academic`, `--terms` and
 `--all` change nothing under `--tells`.
 
-For scale, the averages per 1,000 words on the HAP-E mini sample are 0.7 for human
-text, 2.2 for Llama 3 8B and 6.9 for GPT-4o. Those models are from 2024. A listed
-word or phrase counts once per line, even when the line uses it twice. Each sample
-text is a single line. Wrapped at 80 columns, the same GPT-4o text averages 7.6.
-
+A listed word or phrase counts once per line, even when the line uses it twice.
 Under 200 words the score line says the score is unreliable. The 200-word cutoff
 is a rule of thumb, not a measured limit.
 

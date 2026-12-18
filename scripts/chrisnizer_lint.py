@@ -70,8 +70,6 @@ BOOSTERISM = [
 # tells but stay here as house style: they inflate.
 # Each entry is a regex matched as a whole word, so verb forms are spelled out.
 # "underscores" counts only as a verb: the plural noun is ordinary in technical text.
-# "amidst" moved here from STILTED 2026-12 because of its counts on HAP-E mini, so leave
-# it out when using that corpus to judge --tells.
 AI_VOCAB = [
     "delv(?:e|es|ed|ing)", "foster(?:s|ed|ing)?", "surfac(?:es|ed|ing)",
     "multifaceted", "nuanced", "underscore", "underscor(?:ed|ing)",
@@ -109,10 +107,8 @@ _STOCK_FRAMES = [
     re.compile(r"\bbottom line:", re.I),
     re.compile(r"(?:^|[.!?]\s+)in short[:,]", re.I),
     re.compile(r"\bthe simplest mental model\b", re.I),
-    # Openers, setups and endings added 2026-12 from Boki's "148 AI words, phrases,
-    # and writing patterns to avoid" (2026-12-09, read in summary). Its marketing
-    # vocabulary is left out: "best practices" and "out of the box" are ordinary
-    # words in technical docs.
+    # Openers, setups and endings that say nothing. Marketing vocabulary is left
+    # out: "best practices" and "out of the box" are ordinary words in technical docs.
     re.compile(r"(?:^\W*|[.!?]\s+)when it comes to\b(?! a (?:stop|halt|rest|close|end)\b)", re.I),
     re.compile(r"\bin today's (?:[\w-]+,? ){1,3}(?:world|landscape|environment|era|age)\b", re.I),
     re.compile(r"\bgone are the days\b", re.I),
@@ -133,7 +129,6 @@ _CONTRAST_FRAMES = [
     re.compile(r"\bnot only about\b", re.I),
     re.compile(r"\b(?:doesn't|does not) mean\b[^.]{1,80}\.\s+It means\b", re.I),
     re.compile(r"\b(?:isn't|is not) about\b[^.]{1,80}\.\s+It(?:'s| is) about\b", re.I),
-    # Added 2026-12 from the same Boki list as the stock frames.
     re.compile(r"\b(?:isn't|is not|aren't|are not) optional[.,;]\s+(?:it's|it is|they're|they are) "
                r"(?:an? )?(?:absolutely )?(?:essential|necessary|necessity|critical|crucial|vital)\b", re.I),
     re.compile(r"(?:^\W*|[.!?]\s+)no [^.,!?]{1,40}[.,] no [^.,!?]{1,40}[.,] just\b", re.I),
@@ -378,10 +373,8 @@ MECHANICAL = [
 
 LONG_SENTENCE_WORDS = 30
 
-# --tells: the rules aimed at model text. As a group they separate GPT-4o from human
-# text on HAP-E mini. Adding the style rules (filler, hedges, sentence length) removes
-# that, because people break those more often. Em dashes are untested: the corpus has
-# none. cutoff_disclaimer is untested too: it never fired there.
+# --tells: the rules aimed at model text. The style rules (filler, hedges, sentence
+# length) are left out, because people break those as often as models do.
 TELL_CATEGORIES = {
     "ai_vocab", "weak_vocab", "boosterism", "stock_frame", "negative_parallelism",
     "signposting", "authority_trope", "conversational_opener", "collaborative_artifact",

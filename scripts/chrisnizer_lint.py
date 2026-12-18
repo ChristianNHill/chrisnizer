@@ -61,13 +61,10 @@ BOOSTERISM = [
 ]
 
 # The word lists date quickly: which words a model overuses changes with each
-# model release. Each list says where it came from and when it was last checked,
-# so a stale one can be re-checked against current text instead of grown.
+# model release. Re-check a list against current text before adding to it.
 
-# Generic AI-tell vocabulary (from the humanizer / Wikipedia AI-writing signs).
-# Checked 2026-11 against Wikipedia's "Signs of AI writing" and OpenAI's GPT-6
-# prompting guide. "crucial", "vital", "underscore" and "boasts" are dated as
-# tells but stay here as house style: they inflate.
+# Generic AI-tell vocabulary. "crucial", "vital", "underscore" and "boasts" are dated
+# as tells but stay here as house style: they inflate.
 # Each entry is a regex matched as a whole word, so verb forms are spelled out.
 # "underscores" counts only as a verb: the plural noun is ordinary in technical text.
 AI_VOCAB = [
@@ -80,21 +77,16 @@ AI_VOCAB = [
 
 # Weak tier: one of these alone says little, so the linter reports them only when
 # two or more land in one paragraph (or with --all).
-# 2023 to 2025 model vocabulary, demoted 2026-11. Sources: Wikipedia's "Signs of
-# AI writing" lists these under earlier model eras, and Graphite's "AI Tells"
-# reports (Sept and Oct 2026) measured the well-known tells falling.
+# This is 2023 to 2025 model vocabulary, which newer models use less.
 DATED_VOCAB = [
     "testament", "tapestry", "showcas(?:e|es|ed|ing)", "garner(?:s|ed|ing)?", "intricate",
     "realm", "interplay", "pivotal", "nestled",
 ]
-# Evaluative adjectives reported for models released in 2026, added 2026-11.
-# Source: Graphite's Oct 2026 update (Claude Opus 5.5).
+# Evaluative adjectives that models released in 2026 overuse.
 EVALUATIVE = ["dependable", "steady", "thoughtful", "meaningful"]
 
-# stock_frame: sentence frames reported for models released in 2026, added
-# 2026-11. Each one announces importance or what comes next without saying it.
-# Sources: Graphite's "AI Tells" reports (Sept and Oct 2026) and OpenAI's GPT-6
-# prompting guide. The reports were read in summary, so re-check before tuning.
+# stock_frame: sentence frames that models released in 2026 overuse. Each one
+# announces importance or what comes next without saying it.
 _STOCK_FRAMES = [
     re.compile(r"\bthis matters\b", re.I),
     re.compile(r"\bwhy (?:[\w'-]+ ){1,3}matters\b", re.I),
@@ -119,9 +111,8 @@ _STOCK_FRAMES = [
     re.compile(r"\bpossibilities are endless\b", re.I),
 ]
 
-# Contrast frames reported for models released in 2026, added 2026-11. A plain
-# "rather than" comparison is ordinary English and is not flagged. Sources: the
-# same Graphite reports and Wikipedia's mid-2026 section.
+# Contrast frames that models released in 2026 overuse. A plain "rather than"
+# comparison is ordinary English and is not flagged.
 _CONTRAST_FRAMES = [
     re.compile(r"\brather than (?:simply|merely|just|relying)\b", re.I),
     re.compile(r"\b(?:is|are|was|were) more than (?:a|an|just)\b[^.]{0,50}, (?:it|they)\b", re.I),
@@ -173,8 +164,8 @@ NEGATIVE_PARALLELISM = [
     "it's not about", "it is not just",
 ]
 
-# General AI-writing tells from the "Signs of AI writing" taxonomy, added only
-# where they do not overlap with the categories above.
+# General AI-writing tells, added only where they do not overlap with the
+# categories above.
 SIGNPOSTING = [
     "let's dive in", "lets dive in", "let's explore", "let's break this down",
     "here's what you need to know", "without further ado", "now let's look at",
@@ -298,7 +289,7 @@ REPEATED_OPENER_MIN = 5
 
 # empty_lead: a lead-in that names the container ("The following table lists")
 # before it says anything about the content. One is enough to flag: the reader
-# learns more from what a row is. Added 2026-11 from a skill trial.
+# learns more from what a row is.
 _EMPTY_LEAD = re.compile(
     r"(?:^|\n)[\s>]*(?:the following (?:table|list|figure|chart|diagram) "
     r"(?:lists|shows|summari[sz]es|presents|outlines|provides|details|displays|illustrates|"
@@ -311,7 +302,7 @@ _EMPTY_LEAD = re.compile(
 # range in any unit, and on a single hedged figure only when it counts time in
 # days or longer, people, or money. "About 12 seconds" and "about 0.03 cents"
 # are rounded facts far more often than guesses, so they pass. A basis word in
-# the sentence also turns the check off. Added 2026-11 from a skill trial.
+# the sentence also turns the check off.
 _NUM = r"[$€£]?\d[\d,.]*%?"
 _NUM_WORD = (r"(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|"
              r"forty|fifty|a hundred|a thousand|a dozen)")

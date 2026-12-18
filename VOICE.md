@@ -2,9 +2,7 @@
 
 The house rules for my writing. The linter in `scripts/chrisnizer_lint.py` enforces
 the mechanical parts. The judgment parts are here, for me or an agent to apply by
-hand. These rules were distilled from my own solo writing, the AI-writing tells a
-humanizer catches, and the register of my research papers. The actual writing
-samples they came from stay in `VOICE.local.md`, which is untracked.
+hand.
 
 ## Who is writing
 

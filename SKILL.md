@@ -21,9 +21,8 @@ in voice.
 Read `VOICE.md` first. It is the profile you are editing toward.
 
 The linter is the cleanup pass at the end. A draft that passes it can still fail
-its reader. One document passed every rule and then drew 368 review findings, for
-undefined terms, numbers with no source and paragraphs that contradicted each
-other. Start from the reader and finish with a reader. A clean lint report doesn't
+its reader, through undefined terms, numbers with no source and paragraphs that
+contradict each other. Start from the reader and finish with a reader. A clean lint report doesn't
 mean the draft is done.
 
 ## Workflow
@@ -325,8 +324,8 @@ Three things you check by reading, because no regex catches them:
 
 ## What readers of a team document catch
 
-These came from a stakeholder doc that passed every rule above and was still sent
-back. Check each one by reading:
+A team document can pass every rule above and still come back from its readers.
+Check each of these by reading:
 
 - **One finding per sentence, and say when two have different sources.** A
   sentence that pairs how the system works today with a separate experiment's

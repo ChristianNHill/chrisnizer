@@ -9,9 +9,7 @@ The skill does not rewrite on its own. The linter flags; I (or an agent running 
 apply the judgment calls in voice. The linter is also the last step, not the first.
 `SKILL.md` starts from the reader: name who reads the draft, cut what they don't
 need, rewrite, lint, then give the result to a new reader who has seen none of the
-earlier work. A clean lint report doesn't mean the draft is done. The rules live in [`VOICE.md`](VOICE.md), built
-from three sources: samples of my own solo writing, the AI-writing tells a humanizer
-catches, and the register of my research papers.
+earlier work. A clean lint report doesn't mean the draft is done. The rules live in [`VOICE.md`](VOICE.md).
 
 ## What it catches
 
@@ -52,8 +50,7 @@ It skips text in double quotes, so a doc can quote a tell as an example.
 It also carries the general AI-writing tells, added where they do not overlap the
 personal rules: signposting ("let's dive in"), sycophancy ("great question"),
 chatbot artifacts ("I hope this helps"), conversational openers, authority tropes
-("at its core"), knowledge-cutoff disclaimers, and decorative emoji. These come
-from the "Signs of AI writing" taxonomy that the humanizer skill is based on.
+("at its core"), knowledge-cutoff disclaimers, and decorative emoji.
 
 Three things stay out of the linter because no regex decides them, so `SKILL.md`
 asks the reader to check them by hand: a strong claim the piece asserts but never
@@ -96,9 +93,8 @@ the one name for each thing, and before-and-after pairs from the document itself
 
 The word lists are at the top of `scripts/chrisnizer_lint.py` and the judgment rules
 are in `VOICE.md`. Both are meant to be edited as I notice more of my own habits.
-The words a model overuses change with each model release, so each word list
-carries the date it was last checked. Re-check a list against current text before
-adding to it. A
+The words a model overuses change with each model release, so re-check a list
+against current text before adding to it. A
 longer unedited writing sample would sharpen the rhythm and sentence-length rules;
 when I have one it goes in `samples/`.
 
